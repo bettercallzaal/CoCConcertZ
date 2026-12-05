@@ -2,8 +2,13 @@
 
 import { useState, useEffect } from "react";
 
-const upcomingShows = [
+type Show = { name: string; date: string; display: string; rsvp?: string; timeTba?: boolean };
+
+// timeTba: the day is set but not the start time, so no countdown is shown (it would count to a
+// made-up time). `date` is then the end of that day in Eastern time, so the show stays "next" all day.
+const upcomingShows: Show[] = [
   { name: "+COC CONCERTZ #7: WAVEWARZ TAKEOVER", date: "2026-07-18T20:00:00Z", display: "July 18, 2026 \u00b7 4:00 PM EST", rsvp: "https://ticket.cocconcertz.com" },
+  { name: "+COC CONCERTZ #8", date: "2026-12-13T04:59:00Z", display: "Sat 12 Dec 2026 \u00b7 time to be announced", rsvp: "https://ticket.cocconcertz.com", timeTba: true },
 ];
 
 // How many ms after the show start before the site exits "LIVE NOW" mode.
@@ -263,7 +268,11 @@ export default function Countdown() {
           <h2>{nextShow.name}</h2>
           <p className="show-date" dangerouslySetInnerHTML={{ __html: nextShow.display }} />
 
-          {isLive ? (
+          {nextShow.timeTba ? (
+            <a className="rsvp-btn" href={nextShow.rsvp ?? "https://ticket.cocconcertz.com"} target="_blank" rel="noopener">
+              GET NOTIFIED, FREE
+            </a>
+          ) : isLive ? (
             <a className="live-cta" href="#venue">JOIN LIVE NOW</a>
           ) : (
             <>
