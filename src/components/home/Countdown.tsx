@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 
 const upcomingShows = [
   { name: "+COC CONCERTZ #7: WAVEWARZ TAKEOVER", date: "2026-07-18T20:00:00Z", display: "July 18, 2026 \u00b7 4:00 PM EST", rsvp: "https://ticket.cocconcertz.com" },
+  { name: "+COC CONCERTZ #8", date: "2027-01-09T23:00:00Z", display: "Sat Jan 9, 2027 \u00b7 6:00 PM EST", rsvp: "https://ticket.cocconcertz.com" },
 ];
 
 // How many ms after the show start before the site exits "LIVE NOW" mode.

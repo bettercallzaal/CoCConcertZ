@@ -9,19 +9,35 @@ const HARDCODED_EVENTS = [
     id: "hc-8",
     tag: "Next Up",
     name: "+COC CONCERTZ #8",
-    desc: "The December show, Sat 12 Dec 2026. Sign up at ticket.cocconcertz.com to be notified.",
-    date: "SAT 12 DEC 2026",
+    desc: "Sat 9 Jan 2027, 6 PM EST. Sign up at ticket.cocconcertz.com to be notified.",
+    date: "SAT 9 JAN 2027 @ 6PM EST",
     isNextUp: true,
     rsvpLink: "https://ticket.cocconcertz.com",
   },
 ];
 
 function formatEventDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
+  const hasExplicitTime = date.getUTCHours() !== 0 || date.getUTCMinutes() !== 0;
+  const datePart = date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
-  }).toUpperCase() + " @ 4PM EST";
+    timeZone: hasExplicitTime ? "America/New_York" : "UTC",
+  }).toUpperCase();
+  if (!hasExplicitTime) {
+    return `${datePart} @ 6PM EST`;
+  }
+  const timePart = date
+    .toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: date.getUTCMinutes() ? "2-digit" : undefined,
+      hour12: true,
+      timeZone: "America/New_York",
+      timeZoneName: "short",
+    })
+    .toUpperCase()
+    .replace(/\s+(AM|PM)/, "$1");
+  return `${datePart} @ ${timePart}`;
 }
 
 export default function UpcomingShows() {
