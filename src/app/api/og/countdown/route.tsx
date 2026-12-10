@@ -3,9 +3,9 @@ import { ImageResponse } from "next/og";
 export const runtime = "edge";
 
 // The next show date. Update this when COC #8 date is locked.
-const NEXT_SHOW_DATE: string | null = null; // e.g. "2026-08-09T20:00:00Z"
+const NEXT_SHOW_DATE: string | null = "2027-01-09T23:00:00Z"; // Sat 9 Jan 2027, 6 PM EST
 const NEXT_SHOW_LABEL = "COC CONCERTZ #8";
-const NEXT_SHOW_DATE_DISPLAY = "SAT 12 DEC 2026";
+const NEXT_SHOW_DATE_DISPLAY = "SAT 9 JAN 2027 6PM EST";
 
 export async function GET() {
   const now = new Date();
