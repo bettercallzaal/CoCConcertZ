@@ -17,13 +17,13 @@ const HARDCODED_EVENTS = [
 ];
 
 function formatEventDate(date: Date): string {
+  const hasExplicitTime = date.getUTCHours() !== 0 || date.getUTCMinutes() !== 0;
   const datePart = date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
-    timeZone: "America/New_York",
+    timeZone: hasExplicitTime ? "America/New_York" : "UTC",
   }).toUpperCase();
-  const hasExplicitTime = date.getUTCHours() !== 0 || date.getUTCMinutes() !== 0;
   if (!hasExplicitTime) {
     return `${datePart} @ 6PM EST`;
   }
