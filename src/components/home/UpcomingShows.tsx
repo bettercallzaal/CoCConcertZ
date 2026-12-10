@@ -17,11 +17,27 @@ const HARDCODED_EVENTS = [
 ];
 
 function formatEventDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
+  const datePart = date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
-  }).toUpperCase() + " @ 4PM EST";
+    timeZone: "America/New_York",
+  }).toUpperCase();
+  const hasExplicitTime = date.getUTCHours() !== 0 || date.getUTCMinutes() !== 0;
+  if (!hasExplicitTime) {
+    return `${datePart} @ 6PM EST`;
+  }
+  const timePart = date
+    .toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: date.getUTCMinutes() ? "2-digit" : undefined,
+      hour12: true,
+      timeZone: "America/New_York",
+      timeZoneName: "short",
+    })
+    .toUpperCase()
+    .replace(/\s+(AM|PM)/, "$1");
+  return `${datePart} @ ${timePart}`;
 }
 
 export default function UpcomingShows() {
