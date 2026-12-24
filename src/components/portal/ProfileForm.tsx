@@ -18,6 +18,14 @@ function makeSlug(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+const SAVE_FAILED = "Failed to save profile. Please try again.";
+
+// The reason the server gave for refusing a save, if it gave one.
+async function refusalReason(res: Response): Promise<string> {
+  const body = await res.json().catch(() => null);
+  return typeof body?.error === "string" ? `Not saved: ${body.error}.` : SAVE_FAILED;
+}
+
 const sectionLabelStyle: React.CSSProperties = {
   fontFamily: "var(--font-mono)",
   fontSize: "11px",
@@ -101,7 +109,10 @@ export function ProfileForm({ artist, onSaved }: ProfileFormProps) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ artistId: artist.id, ...data }),
         });
-        if (!res.ok) throw new Error(await res.text());
+        if (!res.ok) {
+          setError(await refusalReason(res));
+          return;
+        }
         onSaved?.({ ...artist, ...data });
       } else {
         const res = await fetch("/api/artists", {
@@ -109,7 +120,10 @@ export function ProfileForm({ artist, onSaved }: ProfileFormProps) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         });
-        if (!res.ok) throw new Error(await res.text());
+        if (!res.ok) {
+          setError(await refusalReason(res));
+          return;
+        }
         const created = await res.json();
         onSaved?.(created);
       }
@@ -117,7 +131,7 @@ export function ProfileForm({ artist, onSaved }: ProfileFormProps) {
       setSuccess(true);
     } catch (err) {
       console.error("Failed to save profile", err);
-      setError("Failed to save profile. Please try again.");
+      setError(SAVE_FAILED);
     } finally {
       setSaving(false);
     }

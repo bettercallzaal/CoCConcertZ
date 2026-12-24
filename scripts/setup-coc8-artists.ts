@@ -36,7 +36,7 @@ const CONFIRMED_ARTISTS = [
     profilePhoto: "",
     socialLinks: {
       farcaster: "https://warpcast.com/bettercallzaal",
-      x: "https://x.com/bettercallzaal",
+      twitter: "https://x.com/bettercallzaal",
     },
   },
 ];
@@ -102,7 +102,7 @@ async function main() {
 
   console.log("\n--- ARTIST_PASSCODES env var payload (merge into Vercel) ---");
   console.log(JSON.stringify(codes, null, 2));
-  console.log("\nAdd each entry to ARTIST_PASSCODES in Vercel → Settings → Env Vars → redeploy.");
+  console.log("\nAdd these codes to the ARTIST_PASSCODES setting, do not replace it: Vercel → Settings → Env Vars → redeploy.");
   console.log("Portal URL: https://cocconcertz.com/login");
 }
 
