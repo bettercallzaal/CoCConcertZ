@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getCookieAuth } from "@/lib/api-auth";
+import { cleanArtistInput } from "@/lib/artist-input";
 
 export const dynamic = "force-dynamic";
 
@@ -28,10 +29,18 @@ export async function PUT(request: NextRequest) {
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
-  const { artistId, ...data } = body as { artistId: string; [key: string]: unknown };
+  const { artistId, ...rest } = body as { artistId: string; [key: string]: unknown };
 
   if (!artistId) {
     return NextResponse.json({ error: "artistId required" }, { status: 400 });
+  }
+
+  const cleaned = cleanArtistInput(rest);
+  if ("error" in cleaned) {
+    return NextResponse.json({ error: cleaned.error }, { status: 400 });
+  }
+  if (Object.keys(cleaned.data).length === 0) {
+    return NextResponse.json({ error: "No fields to update" }, { status: 400 });
   }
 
   const adminDb = await getAdminDb();
@@ -47,7 +56,7 @@ export async function PUT(request: NextRequest) {
     }
   }
 
-  await adminDb.collection("artists").doc(artistId).update(data);
+  await adminDb.collection("artists").doc(artistId).update(cleaned.data);
   revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }
@@ -69,10 +78,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  const cleaned = cleanArtistInput(data as Record<string, unknown>);
+  if ("error" in cleaned) {
+    return NextResponse.json({ error: cleaned.error }, { status: 400 });
+  }
+
   const adminDb = await getAdminDb();
   const ref = adminDb.collection("artists").doc();
   await ref.set({
-    ...data,
+    ...cleaned.data,
     createdAt: new Date(),
   });
   revalidatePath("/", "layout");
