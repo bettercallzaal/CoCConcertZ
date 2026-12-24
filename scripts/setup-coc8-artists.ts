@@ -5,7 +5,8 @@
  * Generates portal passcodes to merge into ARTIST_PASSCODES env var.
  *
  * DJ ZAAL is confirmed. Guest lineup is TBA — fill in GUEST_ARTISTS below
- * once Zaal confirms the lineup, then re-run (script is idempotent).
+ * once Zaal confirms the lineup, then re-run. Artist docs are upserted; each
+ * run prints new codes, which are not saved on the record.
  *
  * Prerequisite: run update-coc8.ts first so event #8 doc exists.
  * Run: `npx tsx scripts/setup-coc8-artists.ts`
@@ -80,29 +81,14 @@ async function upsertArtist(
   const now = new Date();
 
   if (!snap.exists) {
-    const code = passcode();
-    codes[artist.slug] = code;
-    await ref.set({
-      ...artist,
-      eventId,
-      passcode: code,
-      createdAt: now,
-      updatedAt: now,
-    });
-    console.log(`OK: created artist ${artist.slug} (code: ${code})`);
+    await ref.set({ ...artist, eventId, createdAt: now, updatedAt: now });
   } else {
     await ref.set({ ...artist, eventId, updatedAt: now }, { merge: true });
-    const existing = snap.data()?.passcode as string | undefined;
-    if (existing) {
-      codes[artist.slug] = existing;
-      console.log(`OK: updated artist ${artist.slug} (existing code: ${existing})`);
-    } else {
-      const code = passcode();
-      codes[artist.slug] = code;
-      await ref.set({ passcode: code }, { merge: true });
-      console.log(`OK: updated artist ${artist.slug} (new code: ${code})`);
-    }
   }
+
+  const code = passcode();
+  codes[code] = artist.slug;
+  console.log(`OK: ${snap.exists ? "updated" : "created"} artist ${artist.slug} (code: ${code})`);
 }
 
 async function main() {

@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
+import { HEX_COLOR } from "@/lib/artist-input";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,10 +25,9 @@ export async function GET(request: NextRequest) {
 
       if (!snapshot.empty) {
         const data = snapshot.docs[0].data();
-        stageName = (data.stageName as string) ?? "ARTIST";
-        accentColor =
-          (data.cardCustomization?.primaryColor as string | undefined) ??
-          "#FFD600";
+        if (typeof data.stageName === "string") stageName = data.stageName;
+        const color: unknown = data.cardCustomization?.primaryColor;
+        if (typeof color === "string" && HEX_COLOR.test(color)) accentColor = color;
       }
     } catch {
       // Fall through to defaults on any DB error
