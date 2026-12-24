@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getCookieAuth } from "@/lib/api-auth";
+import { cleanSetInput } from "@/lib/set-input";
 
 export const dynamic = "force-dynamic";
 
@@ -42,8 +43,21 @@ export async function PATCH(
   if (!data || typeof data !== "object") {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
+  // Only an admin moves a set to another artist. On an artist's own save the
+  // stored artistId is kept.
+  const { artistId, ...rest } = data as Record<string, unknown>;
+  const dropped = artistId !== undefined && getCookieAuth(req)?.role !== "admin";
+  const cleaned = cleanSetInput(dropped ? rest : (data as Record<string, unknown>));
+  if ("error" in cleaned) {
+    return NextResponse.json({ error: cleaned.error }, { status: 400 });
+  }
+  if (Object.keys(cleaned.data).length === 0) {
+    if (dropped) return NextResponse.json({ ok: true });
+    return NextResponse.json({ error: "No fields to update" }, { status: 400 });
+  }
+
   const { adminDb } = await import("@/lib/firebase-admin");
-  await adminDb.collection("sets").doc(id).update(data);
+  await adminDb.collection("sets").doc(id).update(cleaned.data);
   revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

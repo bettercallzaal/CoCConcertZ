@@ -24,11 +24,11 @@ const TEXT_MAX = 200;
 const ADDRESS_MAX = 2000;
 const ADDRESS_FIELDS = ["profilePhoto", "backgroundImage", "featuredMedia", ...NESTED.socialLinks];
 
-function isObject(value: unknown): value is Record<string, unknown> {
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function pick(source: Record<string, unknown>, keys: string[]) {
+export function pick(source: Record<string, unknown>, keys: string[]) {
   return Object.fromEntries(
     keys.filter((key) => Object.hasOwn(source, key)).map((key) => [key, source[key]]),
   );
@@ -36,7 +36,7 @@ function pick(source: Record<string, unknown>, keys: string[]) {
 
 // An address is either a plain handle or path, or a full http(s) address.
 // Spaces and control characters are ignored when looking for the scheme.
-function hasOtherScheme(value: string) {
+export function hasOtherScheme(value: string) {
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value.replace(/[\u0000-\u0020]/g, ""));
   return scheme !== null && !/^https?$/i.test(scheme[1]);
 }

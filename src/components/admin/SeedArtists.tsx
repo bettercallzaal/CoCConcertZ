@@ -18,7 +18,7 @@ const SEED_ARTISTS = [
     socialLinks: { website: "https://www.stilo.world/" },
   },
   {
-    slug: "tom-fellenz",
+    slug: "fellenz",
     stageName: "Tom Fellenz",
     bio: "ZAO community member and returning performer — previously opened ConcertZ #2 with a live set in the SaltyVerse Auditorium.",
     socialLinks: {},

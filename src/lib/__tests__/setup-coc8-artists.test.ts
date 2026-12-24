@@ -29,14 +29,15 @@ async function run(existing: boolean) {
   await finished;
   const lines = log.mock.calls.map((call) => String(call[0]));
   log.mockRestore();
-  return JSON.parse(lines.find((line) => line.startsWith("{"))!) as Record<string, string>;
+  const codes = JSON.parse(lines.find((line) => line.startsWith("{"))!) as Record<string, string>;
+  return { codes, lines };
 }
 
 describe("setup-coc8-artists", () => {
   afterAll(() => vi.restoreAllMocks());
 
   it.each([false, true])("prints a code without saving it (existing record: %s)", async (existing) => {
-    const codes = await run(existing);
+    const { codes, lines } = await run(existing);
     // Sign-in reads ARTIST_PASSCODES as code -> slug.
     const [[code, slug]] = Object.entries(codes);
     expect(slug).toBe("dj-zaal");
@@ -44,5 +45,10 @@ describe("setup-coc8-artists", () => {
     expect(writes.length).toBeGreaterThan(0);
     for (const write of writes) expect(write).not.toHaveProperty("passcode");
     expect(JSON.stringify(writes)).not.toContain(code);
+    expect(writes[0].socialLinks).toEqual({
+      farcaster: "https://warpcast.com/bettercallzaal",
+      twitter: "https://x.com/bettercallzaal",
+    });
+    expect(lines.filter((line) => line.includes("do not replace it"))).toHaveLength(1);
   });
 });

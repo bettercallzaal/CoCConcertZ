@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getCookieAuth } from "@/lib/api-auth";
+import { cleanSetInput } from "@/lib/set-input";
 
 export const dynamic = "force-dynamic";
 
@@ -35,15 +36,19 @@ export async function POST(req: NextRequest) {
   if (!data || typeof data !== "object") {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
-  if (!data.artistId) {
+  if (!data.artistId || typeof data.artistId !== "string") {
     return NextResponse.json({ error: "artistId required" }, { status: 400 });
+  }
+  const cleaned = cleanSetInput(data);
+  if ("error" in cleaned) {
+    return NextResponse.json({ error: cleaned.error }, { status: 400 });
   }
   const denied = await authorizeArtist(auth, data.artistId);
   if (denied) return denied;
 
   const { adminDb } = await import("@/lib/firebase-admin");
   const ref = adminDb.collection("sets").doc();
-  await ref.set(data);
+  await ref.set(cleaned.data);
   revalidatePath("/", "layout");
   const snap = await ref.get();
   return NextResponse.json({ ...snap.data(), id: snap.id });
